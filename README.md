@@ -6,7 +6,7 @@ It is built to be used every day by a real store, and it is developed by followi
 
 ## Highlights
 
-- **Customer app (PWA):** browse and search the catalog, keep a cart, log in with an SMS OTP, save addresses, pay cash on delivery and track order status
+- **Customer app (PWA):** browse and search the catalog, keep a cart, sign in with Google, save addresses, pay cash on delivery and track order status
 - **Store app:** live orders with a sound alert, product and stock management, and store settings
 - **Generative AI:** semantic product search, a handwritten shopping list turned into a cart, AI-assisted catalog management, and weekly demand insights
 - **Correct by design:** prices are calculated on the server, stock is reserved inside a transaction, and access control is enforced in the database
@@ -14,7 +14,7 @@ It is built to be used every day by a real store, and it is developed by followi
 ## Architecture (high level)
 
 ```
- Customer PWA ─┐                          ┌─► Telegram (order alerts)
+ Customer PWA ─┐                          ┌─► Web push to store app (order alerts)
                ├──► Supabase (Postgres, ──┤
  Store app  ───┘     Auth, Realtime,      └─► AI service (FastAPI)
                      Storage, Functions)        └─► LLM / embeddings
@@ -31,11 +31,11 @@ Full details will be in `docs/02-design.md`.
 | Layer | Technology |
 |---|---|
 | Frontend | React, TypeScript, Vite, Tailwind CSS, PWA |
-| Backend (core) | Supabase: PostgreSQL, Auth (phone OTP and admin login), Realtime, Storage, Edge Functions |
+| Backend (core) | Supabase: PostgreSQL, Auth (Google sign-in for customers, email and password for admins), Realtime, Storage, Edge Functions |
 | Backend (AI) | Python, FastAPI |
 | AI | LLM API (free tier), embeddings with pgvector |
-| Notifications | Telegram Bot API |
-| Hosting | Cloudflare Pages (frontend). The AI service host will be decided in Design. |
+| Notifications | Web Push (Service Worker and VAPID) |
+| Hosting | Cloudflare Pages (frontend), launching on a free `.pages.dev` address, with `fnfresh.in` planned. The AI service host will be decided in Design. |
 
 ## Project roadmap (SDLC)
 
@@ -44,10 +44,10 @@ Full details will be in `docs/02-design.md`.
 | 1 | Requirements | [`docs/01-requirements.md`](docs/01-requirements.md) | 🟡 In review |
 | 2 | System design | Architecture, ER diagram, API contracts, security model | ⬜ |
 | 3 | Project setup | Git, tooling, environments, CI pipeline | ⬜ |
-| 4 | Database and auth | Schema, migrations, row-level security, OTP login, tests | ⬜ |
+| 4 | Database and auth | Schema, migrations, row-level security, Google sign-in, tests | ⬜ |
 | 5 | Customer app | Catalog, cart, checkout, order status and history | ⬜ |
 | 6 | Store app | Live orders, catalog management, settings | ⬜ |
-| 7 | Notifications | Telegram alerts | ⬜ |
+| 7 | Notifications | Web push alerts, with reminders for orders not yet accepted | ⬜ |
 | 8 | AI service | Smart search, list-to-cart, admin AI helpers, insights | ⬜ |
 | 9 | Testing | Unit, integration, end-to-end, user acceptance with the store | ⬜ |
 | 10 | Deployment | Hosting, domain, PWA install, monitoring, backups | ⬜ |
