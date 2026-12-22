@@ -1,0 +1,7 @@
+# Store text files with LF line endings so scripts work on Linux CI
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
